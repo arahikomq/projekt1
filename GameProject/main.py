@@ -6,8 +6,22 @@ import time
 
 pygame.init()
 
+
+
 WIDTH, HEIGHT = 800, 600
 screen = pygame.display.set_mode((WIDTH, HEIGHT))
+
+player_img = pygame.image.load("img/Person.png").convert_alpha()
+player_img = pygame.transform.scale(player_img, (40, 40))
+
+enemy_img = pygame.image.load("img/enemy.png").convert_alpha()
+enemy_img = pygame.transform.scale(enemy_img, (40, 40))
+
+coin_img = pygame.image.load("img/coin.png").convert_alpha()
+coin_img = pygame.transform.scale(coin_img, (30, 15))
+coin_img = pygame.transform.rotate(coin_img, -90)
+
+facing_right = True
 
 WHITE = (255, 255, 255)
 BLUE = (50, 150, 255)
@@ -98,9 +112,11 @@ while True:
         if keys[pygame.K_LEFT]:
             player.x -= speed
             direction = (-1, 0)
+            facing_right = False
         if keys[pygame.K_RIGHT]:
             player.x += speed
             direction = (1, 0)
+            facing_right = True
         if keys[pygame.K_UP]:
             player.y -= speed
             direction = (0, -1)
@@ -171,16 +187,27 @@ while True:
         if hp <= 0:
             game_over = True
 
-    pygame.draw.rect(screen, BLUE, player)
+    current_player = player_img
+
+    if not facing_right:
+        current_player = pygame.transform.flip(player_img, True, False) # pracuje ale tego napewno nie widać (Nie chce zamieniać png)
+
+    screen.blit(current_player, player)
 
     for enemy in enemies:
-        pygame.draw.rect(screen, RED, enemy)
+
+        if enemy.x < player.x:
+            img = enemy_img
+        else:
+            img = pygame.transform.flip(enemy_img, True, False) # pracuje ale tego napewno nie widać (Nie chce zamieniać png)
+
+        screen.blit(img, enemy)
 
     for coin in coins:
-        pygame.draw.rect(screen, YELLOW, coin)
+        screen.blit(coin_img, coin)
 
     for bullet in bullets:
-        pygame.draw.rect(screen, BLACK, bullet["rect"])
+        pygame.draw.rect(screen, BLUE, bullet["rect"])
 
     screen.blit(font.render(f"HP: {hp}", True, BLACK), (10, 10))
     screen.blit(font.render(f"Coins: {score}", True, BLACK), (10, 40))
